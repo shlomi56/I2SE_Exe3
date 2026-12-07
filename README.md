@@ -162,6 +162,11 @@ pytest -m benchmark           # Layer 3 benchmark regression only
 
 On a timeout or disconnect, the proxy reconnects, re-sends `INIT_CONFIG` and retries. If the board
 still can't answer, that call is computed by the identical local MC-DDI, so the simulation never hangs.
+#### Physical Hardware Verification (ESP32-C6-Zero)
+* **Board & Firmware:** ESP32-C6-Zero running MicroPython `v1.29.0` over Wi-Fi TCP (`port 5000`), `253,312 bytes` free heap after init.
+* **HIL Test (`pytest tests/test_esp32_bridge.py -m hil`):** `1 passed` in `7.74 s` (100% decision parity with PC `MC-DDI`).
+* **Full Simulation (`Office_Building_Morning_Rush`, 200 requests):** `200/200` OK, `0` timeouts, `0` errors, `0` fallbacks (`1` reconnect), **`30.671 ms`** average dispatch RTT.
+* **Parity Check:** `18.94 s` avg journey time (`3788.18 s` total), `5.42 s` avg hall wait (`31.66 s` max), `378` stops — exact match with local Python `MC-DDI`.
 
 ---
 
