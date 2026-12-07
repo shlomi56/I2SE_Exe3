@@ -84,7 +84,7 @@ smart-elevator-system-EX3/
 | #8 | Building simulator and GUI | Done | `src/simulation/`, `src/gui/` |
 | #9 | Testing strategy and suite | Done | `docs/testing_strategy_markdown.md` → `tests/` |
 | #10 | Output format and stop log | Done | `src/simulation/logger.py` → `simulation_output.csv`, `simulation_summary.json` |
-| #11 | ESP32 allocation and Wi-Fi link | Done (verified against a host-side mock; on-board run pending hardware) | `esp32/`, `src/comms/`, `src/dispatchers/esp32_proxy.py` |
+| #11 | ESP32 allocation and Wi-Fi link | Done (verified on a physical ESP32-C6-Zero over Wi-Fi TCP, and against a host-side mock) | `esp32/`, `src/comms/`, `src/dispatchers/esp32_proxy.py` |
 | #12 | Experimental results | Done | Section 6 and `outputs/benchmarks/` |
 
 ---
@@ -200,7 +200,7 @@ latencies were measured on the development machine and vary slightly between run
 | **SCAN** (baseline) | Local PC | 21.03 | **5.16** | **24.58** | **355** | 0.015 |
 | **MC-DDI** (ours) | Local PC | **18.94** | 5.42 | 31.66 | 378 | 0.031 |
 | **MC-DDI** (ours) | ESP32 firmware, host-side mock over TCP | **18.94** | 5.42 | 31.66 | 378 | 0.101 (TCP round trip) |
-| **MC-DDI** (ours) | ESP32 board over Wi-Fi | not measured yet (no hardware available); run §4.7 | | | | |
+| **MC-DDI** (ours) | ESP32-C6-Zero board over Wi-Fi TCP | **18.94** | 5.42 | 31.66 | 378 | 30.671 (Wi-Fi round trip) |
 
 ### Per traffic phase (each phase run alone for 20 min)
 | Scenario | Avg journey FCFS / SCAN / **MC-DDI** (s) | Total stops FCFS / SCAN / **MC-DDI** |
@@ -229,13 +229,17 @@ journey time on all 5 seeds tested (42, 1, 2, 3, 7) for both up-peak and full da
   passenger is starved. Both the vibration fault on E1 (no new assignments to it during the fault window)
   and runtime overloads were handled without losing a single call.
 * **Edge feasibility.** The ESP32 firmware reproduces every MC-DDI decision bit for bit on the host,
-  where a full TCP round trip averages 0.10 ms. On-board timing is not measured yet (no hardware
-  available); the firmware logs `compute_ms` for every call, and §4.7 runs the latency test.
+  where a full TCP round trip averages 0.10 ms. On a physical ESP32-C6-Zero (MicroPython v1.29.0, Wi-Fi
+  TCP) the average dispatch round trip is 30.671 ms, with 253,312 bytes of free heap after init. All
+  200/200 requests were answered by the board with 0 fallbacks and 100% decision parity with the PC
+  MC-DDI (§4.7).
 
 ---
 
 ## 7. Test Suite (testing strategy Layers 1–5)
 **Final status:** 248 passed, 1 xfailed (documented trade-off), 1 skipped (opt-in hardware test).
+The HIL test is opt-in, so it is skipped in offline runs. It passed on physical ESP32-C6-Zero hardware:
+`1 passed in 7.74 s` via `ESP32_HOST=<ip> pytest tests/test_esp32_bridge.py -m hil`.
 
 | File | Tests | Covers |
 | :--- | ---: | :--- |
